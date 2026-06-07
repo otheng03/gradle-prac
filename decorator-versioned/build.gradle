@@ -1,0 +1,36 @@
+plugins {
+    id 'groovy'   // includes java/base -> also provides the clean task
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Select the Groovy version via a command-line option (the chosen version is
+// downloaded from mavenCentral and used to compile/run):
+//   gradle :decorator-versioned:generateJavadoc                         -> 4.0.28 (default)
+//   gradle :decorator-versioned:generateJavadoc -PgroovyVersion=5.0.0   -> 5.0.0
+def groovyVersion = providers.gradleProperty('groovyVersion').getOrElse('4.0.28')
+
+dependencies {
+    implementation "org.apache.groovy:groovy:${groovyVersion}"
+}
+
+// Even if the system JDK is 25, compile/run on JDK 17 (Groovy 4/5 do not support JDK 25 yet)
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+// Run the classes compiled with the selected Groovy version
+tasks.register('generateJavadoc', JavaExec) {
+    group = 'documentation'
+    description = 'Generate javadoc via the decorator -> fails on the private method call (Groovy version selectable)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'Main'
+}
+
+tasks.register('whichGroovy') {
+    doLast { println "Selected Groovy (compile): ${groovyVersion}" }
+}

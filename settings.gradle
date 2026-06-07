@@ -1,0 +1,4 @@
+rootProject.name = 'gradle-prac'
+
+include 'decorator-simple'      // @Delegate decorator + private (inline, pinned to bundled Groovy 4.0.28)
+include 'decorator-versioned'   // @Delegate decorator + private (source-based, Groovy version selectable)

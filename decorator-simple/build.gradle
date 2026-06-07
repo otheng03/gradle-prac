@@ -1,0 +1,34 @@
+plugins {
+    id 'base'   // provides the clean task
+}
+
+// -- The body that generates javadoc (HTML docs). render() is public, helpers are private --
+// (This code is inline in build.gradle, so it is compiled by Gradle's bundled Groovy = pinned to 4.0.28)
+class JavadocRenderer {
+    String render(String className) {
+        return renderHeader(className) + renderBody(className)
+    }
+    private String renderHeader(String className) { "<h1>${className}</h1>\n" }
+    private String renderBody(String className)   { "<p>Generated docs for ${className}</p>\n" }
+}
+
+// -- Decorator: @Delegate only delegates public methods. private ones are not exposed --
+class LoggingJavadocDecorator {
+    @Delegate JavadocRenderer renderer = new JavadocRenderer()
+}
+
+// -- Custom task: generate docs via the decorator -> fails on the private method call --
+tasks.register('generateJavadoc') {
+    group = 'documentation'
+    description = 'Generate javadoc via the decorator -> fails on the private method call'
+    doLast {
+        def decorator = new LoggingJavadocDecorator()
+        logger.lifecycle "[decorator-simple] bundled Groovy: ${GroovySystem.version}"
+
+        logger.lifecycle '=== public render() via decorator ==='
+        logger.lifecycle decorator.render('Calculator')
+
+        logger.lifecycle '=== private renderHeader() via decorator ==='
+        logger.lifecycle decorator.renderHeader('Calculator')   // <- MissingMethodException
+    }
+}

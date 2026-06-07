@@ -1,0 +1,9 @@
+// Root project: a command that runs both subprojects at once.
+//   gradle runAll --continue                         -> run both (both reproduce the bug = fail, so --continue is required)
+//   gradle runAll --continue -PgroovyVersion=5.0.0   -> decorator-versioned runs with Groovy 5.0.0
+tasks.register('runAll') {
+    group = 'application'
+    description = 'Run both subprojects (decorator-simple, decorator-versioned)'
+    dependsOn ':decorator-simple:generateJavadoc',
+              ':decorator-versioned:generateJavadoc'
+}
